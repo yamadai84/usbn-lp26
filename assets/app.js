@@ -2,7 +2,8 @@
   'use strict';
 
   const CONTENT_URL = 'data/content.json';
-  const GTM_ID = 'GTM-P5QJLX5D';
+  // 先方から依頼されたコンテナもここに足す。どれも同じ dataLayer を使う
+  const GTM_IDS = ['GTM-P5QJLX5D', 'GTM-TTLHLMK4'];
   const GTM_HOST = 'urbansportsbase.com'; // 本番ドメイン以外では計測しない
 
   const DAY_COLORS = ['blue', 'purple', 'pink', 'yellow', 'coral', 'deep'];
@@ -344,11 +345,16 @@
     const host = location.hostname;
     if (host !== GTM_HOST && !host.endsWith('.' + GTM_HOST)) return;
     window.dataLayer = window.dataLayer || [];
+    // 依頼された埋め込みタグと同じく gtag() も使えるようにしておく
+    window.gtag = window.gtag || function gtag() { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
     window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
-    const script = document.createElement('script');
-    script.async = true;
-    script.src = `https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`;
-    document.head.appendChild(script);
+    GTM_IDS.forEach(id => {
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = `https://www.googletagmanager.com/gtm.js?id=${id}`;
+      document.head.appendChild(script);
+    });
   }
 
   loadGtm();
